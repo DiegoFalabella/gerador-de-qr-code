@@ -1,0 +1,13 @@
+{
+  // Deploy como Worker de assets estáticos, igual ao app Fresh Friends.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "qrcode-generator",
+  "compatibility_date": "2026-07-28",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
