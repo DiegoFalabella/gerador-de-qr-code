@@ -299,6 +299,15 @@ function Gerador({ email, sair }: { email: string; sair: () => void }) {
               )}
               <p className="text-center text-xs text-neutral-400">
                 Downloads em alta resolução (1024 px), prontos para impressão.
+                {cfg.fundoTransparente ? (
+                  <> Fundo: <strong className="text-emerald-600">transparente</strong>.</>
+                ) : (
+                  <>
+                    {' '}
+                    Fundo: <strong>cor sólida</strong> — para exportar sem fundo,
+                    marque “Fundo transparente” em Aparência.
+                  </>
+                )}
               </p>
             </div>
           </section>
