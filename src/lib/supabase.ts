@@ -9,8 +9,12 @@ if (!url || !chave) {
   )
 }
 
-// Ferramenta interna sem login: sessão não é persistida.
 export const supabase = createClient(url, chave, {
   db: { schema: 'qrcodes' },
-  auth: { persistSession: false },
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+    flowType: 'pkce',
+  },
 })

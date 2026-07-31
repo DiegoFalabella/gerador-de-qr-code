@@ -21,8 +21,10 @@ O app abre em <http://localhost:5273>. As credenciais do Supabase ficam em
 - Cada linha guarda `titulo`, `conteudo` (URL/texto) e `config` (JSONB com o
   estilo completo, incluindo o logo central como data URL) — o suficiente para
   reabrir e editar qualquer QR Code depois.
-- RLS ligado com políticas abertas para a chave publicável (ferramenta interna
-  sem login). Se o app ganhar autenticação, basta apertar as políticas.
+- Acesso restrito: login via Supabase Auth e políticas RLS que só liberam
+  leitura/escrita para admins do Fresh Friends (`papel` `admin_grupo` ou
+  `admin_master` em `clientes_especiais.perfis`, conferido pela função
+  `qrcodes.eh_admin()`). A chave publicável (anon) não tem acesso algum.
 
 ## Deploy
 

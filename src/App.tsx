@@ -2,13 +2,52 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import QRCodeStyling from 'qr-code-styling'
 import PainelEstilo from './components/PainelEstilo'
 import Historico from './components/Historico'
+import Login from './components/Login'
 import { baixarQR, montarOpcoes } from './lib/qr'
 import { supabase } from './lib/supabase'
+import { useSessao } from './lib/useSessao'
 import { CONFIG_PADRAO, type ConfigQR, type RegistroQR } from './lib/tipos'
 
 type Mensagem = { tipo: 'ok' | 'erro'; texto: string }
 
 export default function App() {
+  const { session, ehAdmin, carregando, sair } = useSessao()
+
+  if (carregando) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f4f5f2]">
+        <p className="text-sm text-neutral-500">Carregando…</p>
+      </div>
+    )
+  }
+
+  if (!session) return <Login />
+
+  if (!ehAdmin) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f4f5f2] px-4">
+        <div className="w-full max-w-sm rounded-2xl border border-neutral-200 bg-white p-8 text-center shadow-sm">
+          <h1 className="text-lg font-bold text-neutral-900">Sem permissão</h1>
+          <p className="mt-2 text-sm text-neutral-500">
+            A conta <strong>{session.user.email}</strong> não é administradora do
+            Grupo Fresh Food. Fale com um admin para liberar seu acesso.
+          </p>
+          <button
+            type="button"
+            onClick={() => void sair()}
+            className="mt-6 w-full rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm font-semibold text-neutral-700 hover:bg-neutral-50"
+          >
+            Sair
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  return <Gerador email={session.user.email ?? ''} sair={() => void sair()} />
+}
+
+function Gerador({ email, sair }: { email: string; sair: () => void }) {
   const [titulo, setTitulo] = useState('')
   const [conteudo, setConteudo] = useState('')
   const [cfg, setCfg] = useState<ConfigQR>(CONFIG_PADRAO)
@@ -125,13 +164,25 @@ export default function App() {
               Grupo Fresh Food · estilos modernos, logo central e histórico no banco
             </p>
           </div>
-          <button
-            type="button"
-            onClick={novoQR}
-            className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-700 hover:bg-neutral-50"
-          >
-            + Novo QR Code
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={novoQR}
+              className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-700 hover:bg-neutral-50"
+            >
+              + Novo QR Code
+            </button>
+            <div className="border-l border-neutral-200 pl-3 text-right">
+              <p className="max-w-44 truncate text-xs text-neutral-500">{email}</p>
+              <button
+                type="button"
+                onClick={sair}
+                className="text-xs font-semibold text-emerald-700 hover:underline"
+              >
+                Sair
+              </button>
+            </div>
+          </div>
         </div>
       </header>
 
